@@ -156,7 +156,7 @@ BTB BTB_25D(256, 8);
 BTB BTB_46D(128, 8);
 BTB BTB_Ret(1024, 8);*/
 
-#define NUM_BTB_PARTITIONS 2
+#define NUM_BTB_PARTITIONS 9
 BTB btb_partition[NUM_BTB_PARTITIONS];
 
 uint64_t basic_btb_lru_counter[NUM_CPUS];
@@ -220,7 +220,6 @@ uint64_t basic_btb_get_call_size(uint8_t cpu, uint64_t ip) {
 }
 
 int convert_offsetBits_to_partitionID(int num_bits) {
-	return 0;
 	  if (num_bits == 0) {
 		  return 0;
 	  } else if (num_bits <= 4) {
@@ -272,15 +271,15 @@ void O3_CPU::initialize_btb() {
 
   basic_btb_lru_counter[cpu] = 0;
 
-  btb_partition[0].init_btb(256, 7);
-  btb_partition[1].init_btb(64, 1);
-  //btb_partition[2].init_btb(256, 1);
-  //btb_partition[3].init_btb(256, 1);
-  //btb_partition[4].init_btb(256, 1);
-  //btb_partition[5].init_btb(256, 1);
-  //btb_partition[6].init_btb(256, 1);
-  //btb_partition[7].init_btb(256, 1);
-  //btb_partition[8].init_btb(64, 1);
+  btb_partition[0].init_btb(512, 1);
+  btb_partition[1].init_btb(512, 1);
+  btb_partition[2].init_btb(512, 1);
+  btb_partition[3].init_btb(512, 1);
+  btb_partition[4].init_btb(512, 1);
+  btb_partition[5].init_btb(512, 1);
+  btb_partition[6].init_btb(512, 1);
+  btb_partition[7].init_btb(512, 1);
+  btb_partition[8].init_btb(64, 1);
 }
 
 BTB_outcome O3_CPU::btb_prediction(uint64_t ip, uint8_t branch_type) {
@@ -296,7 +295,7 @@ BTB_outcome O3_CPU::btb_prediction(uint64_t ip, uint8_t branch_type) {
   if (btb_entry == NULL) {
     // no prediction for this IP
       if (branch_type == BRANCH_DIRECT_CALL || branch_type == BRANCH_INDIRECT_CALL) {
-	  push_basic_btb_ras(cpu, ip);
+          push_basic_btb_ras(cpu, ip);
       }
       BTB_outcome outcome = {0, BRANCH_CONDITIONAL, 2/*To indicate that it was a BTB miss*/};
       	  return outcome;
@@ -364,7 +363,10 @@ void O3_CPU::update_btb(uint64_t ip, uint64_t branch_target, uint8_t taken,
     if (estimated_call_instr_size <= 10) {
       basic_btb_call_instr_sizes[cpu][basic_btb_call_size_tracker_hash(call_ip)] = estimated_call_instr_size;
     }
-  } 
+  }
+
+  if (taken == false)
+	  return;
 
   BTBEntry *btb_entry;
   int partitionID = -1;

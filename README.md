@@ -81,6 +81,8 @@ LLC replacement: lru
 cores: 1
 ```
 
+The build script restores the checked-out generated source files to this BP_BTBX baseline after each build, rather than the upstream ChampSim default configuration.
+
 ## Local reproduction
 
 The upstream artifact assumes manual source edits and a cluster launcher. For a local reproduction in this checkout:
