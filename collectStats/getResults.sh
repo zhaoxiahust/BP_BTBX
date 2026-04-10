@@ -4,7 +4,7 @@ declare -a bench
 declare -a prefetch
 declare -a btb 
 
-rm all_res
+rm -f all_res
 
 prefetch[0]=no
 prefetch[1]=fdip
@@ -85,12 +85,19 @@ btb[2]=BTBX
 for ((j=0;j<$runs;j=j+1)); do
     for ((i=0;i<43;i=i+1)); do
 	for ((k=0;k<3;k=k+1)); do
-            grep XXX ../results_50M/${bench[i]}.champsimtrace.xz-hashed_perceptron-${btb[k]}-${prefetch[j]}-next_line-spp_dev-no-lru-1core.txt > out_${bench[i]}_${prefetch[j]}_${btb[k]}
-	    sed "s/XXX/${bench[i]} ${runName[j]}_${btb[k]}/g" out_${bench[i]}_${prefetch[j]}_${btb[k]} > Sout_${bench[i]}_${prefetch[j]}_${btb[k]}
+	    result_file="../results_50M/${bench[i]}.champsimtrace.xz-hashed_perceptron-${btb[k]}-${prefetch[j]}-next_line-spp_dev-no-lru-1core.txt"
+	    if [ -f "$result_file" ]; then
+                grep XXX "$result_file" > out_${bench[i]}_${prefetch[j]}_${btb[k]}
+	        sed "s/XXX/${bench[i]} ${runName[j]}_${btb[k]}/g" out_${bench[i]}_${prefetch[j]}_${btb[k]} > Sout_${bench[i]}_${prefetch[j]}_${btb[k]}
+	    fi
 	done
     done
 done 
 
-rm out_*
-cat Sout_* > all_res
-rm Sout_*
+rm -f out_*
+if compgen -G "Sout_*" > /dev/null; then
+    cat Sout_* > all_res
+else
+    : > all_res
+fi
+rm -f Sout_*

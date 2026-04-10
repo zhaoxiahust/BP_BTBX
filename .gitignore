@@ -9,3 +9,10 @@ inc/champsim.h.bak
 
 bin/
 obj/
+
+# Local reproduction artifacts
+dpc3_traces/
+results_50M/*.txt
+results_4core_*M/
+collectStats/all_res
+btbx_traces_bundle

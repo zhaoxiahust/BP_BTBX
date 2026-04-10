@@ -58,4 +58,55 @@ Go to directory /<Path_to_code>/collectStats/. Run the script getResults.sh, and
 
 Download the “all_res” file. Open the provided excel file "BTBX_artifact_results.xlsx". Click on “Data” in MS-Excel top menu bar. Click on “Refresh All” in “Queries and Connections” ribbon, go to the folder where you stored “all_res” and double click on “all_res”. Now “Offset Distribution”, “MPKI”, and “Performance” sheets in the excel file should have plots for Figure 4, Figure 9, and Figure 10 respectively. 
 
-# BTBX-HPCA23
+# BP_BTBX
+
+This project uses the BTB-X implementation from the HPCA 2023 artifact as the baseline for branch-prediction and BTB experiments.
+
+Baseline configuration used for the SPEC CPU2017/DPC3 metrics in `results_spec17_btbx_metrics.csv`:
+
+```text
+hashed_perceptron-BTBX-no-next_line-spp_dev-no-lru-1core
+```
+
+That expands to:
+
+```text
+branch predictor: hashed_perceptron
+BTB: BTBX
+L1I prefetcher: no
+L1D prefetcher: next_line
+L2C prefetcher: spp_dev
+LLC prefetcher: no
+LLC replacement: lru
+cores: 1
+```
+
+## Local reproduction
+
+The upstream artifact assumes manual source edits and a cluster launcher. For a local reproduction in this checkout:
+
+1. Download and extract the trace bundle:
+
+```bash
+bash scripts/download_btbx_traces.sh
+```
+
+2. Build all six required binaries:
+
+```bash
+bash scripts/reproduce_btbx.sh --build-only
+```
+
+3. Run the full workload matrix and collect `collectStats/all_res`:
+
+```bash
+JOBS=4 bash scripts/reproduce_btbx.sh
+```
+
+4. For a smoke test on one workload:
+
+```bash
+bash scripts/reproduce_btbx.sh --workloads server_001
+```
+
+The script automatically switches `IFETCH_BUFFER` between `FETCH_WIDTH*2` and `128` when building the `no` and `fdip` configurations, matching the artifact appendix.
