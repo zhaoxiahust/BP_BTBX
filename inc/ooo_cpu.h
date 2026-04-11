@@ -249,7 +249,7 @@ class O3_CPU {
     // branch predictor
     uint8_t predict_branch(uint64_t ip);
     void    initialize_branch_predictor(),
-            last_branch_result(uint64_t ip, uint8_t taken);
+            last_branch_result(uint64_t ip, uint64_t target, uint8_t taken, uint8_t branch_type);
 
     BTB_outcome btb_prediction(uint64_t ip, uint8_t branch_type);
     void initialize_btb(),

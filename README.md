@@ -83,6 +83,22 @@ cores: 1
 
 The build script restores the checked-out generated source files to this BP_BTBX baseline after each build, rather than the upstream ChampSim default configuration.
 
+## TAGE-SC-L option
+
+This checkout also includes a `tage_scl` branch predictor option adapted from:
+
+`https://github.com/useredsa/spec_tage_scl`
+
+The imported upstream code lives under `inc/tagescl/`, and the ChampSim wrapper for this repository lives in `branch/tage_scl.bpred`.
+
+Build it against the BTBX baseline with:
+
+```bash
+bash build_champsim.sh tage_scl BTBX no next_line spp_dev no lru 1
+```
+
+This integration required extending the local branch-predictor callback interface so branch type and target are available to TAGE-SC-L, and raising the project build from C++11 to C++14 because the upstream TAGE-SC-L headers use newer `constexpr` constructs.
+
 ## Local reproduction
 
 The upstream artifact assumes manual source edits and a cluster launcher. For a local reproduction in this checkout:
